@@ -48,25 +48,25 @@ Number the problems in the order **you** found them.
 
 | Problem # | File | Line(s) | What was wrong | How I fixed it | How I found it (command / symptom) |
 |---|---|---|---|---|---|
-| 1 | | | | | |
-| 2 | | | | | |
-| 3 | | | | | |
-| 4 | | | | | |
-| 5 | | | | | |
-| 6 | | | | | |
-| 7 | | | | | |
-| 8 | | | | | |
-| 9 | | | | | |
-| 10 | | | | | |
-| 11 | | | | | |
-| 12 | | | | | |
-| 13 | | | | | |
-| 14 | | | | | |
-| 15 | | | | | |
-| 16 | | | | | |
-| 17 | | | | | |
-| 18 | | | | | |
-| 19 | | | | | |
+| 1 | [Makefile](Makefile) | 9 | `make` used namespace `color-demos`, while all Kubernetes resources use `color-demo`. | Set `NS` to `color-demo`. | Compared `NS` with `k8s/base/00-namespace.yaml`; `make` commands would address a nonexistent namespace. |
+| 2 | [kind/cluster.yaml](kind/cluster.yaml) | 12 | kind exposed NodePort 30008, but the dashboard Service listens on NodePort 30080. | Map container port 30080 to host port 30080. | Compared kind `extraPortMappings` with the dashboard Service's `nodePort`. |
+| 3 | [k8s/base/10-dashboard-rbac.yaml](k8s/base/10-dashboard-rbac.yaml) | 19 | The informer needs permission to watch pods, but its Role only allowed get/list. | Add the `watch` verb. | `kubectl auth can-i watch pods -n color-demo --as=system:serviceaccount:color-demo:color-dashboard` would report `no`. |
+| 4 | [k8s/base/10-dashboard-rbac.yaml](k8s/base/10-dashboard-rbac.yaml) | 33 | The RoleBinding referenced `pods-reader`, not the declared Role `pod-reader`. | Point `roleRef.name` at `pod-reader`. | Compared the Role metadata name with `roleRef`; RBAC could not bind the intended Role. |
+| 5 | [backend/Dockerfile](backend/Dockerfile) | 23 | The image set `COLOUR`; the Go config reads `COLOR`, so configured versions used the default color. | Export the `COLOR` environment variable. | Compared Docker build-arg wiring with `backend/config.go` and the `COLOR` values in `Makefile`. |
+| 6 | [backend/Dockerfile](backend/Dockerfile) | 31 | The binary was copied to `/app/color-backend` but the entrypoint tried `/color-backend`. | Run `/app/color-backend`. | Compared the runtime `COPY` destination with `ENTRYPOINT`; the container could not start. |
+| 7 | [backend/config.go](backend/config.go) | 24 | The backend defaulted to port 8000 while its image and Kubernetes Services expect 8080. | Set the default port to 8080. | Compared `LoadConfig` with the Dockerfile and the backend container ports/probes. |
+| 8 | [backend/app.go](backend/app.go) | 49 | The error-rate condition returned HTTP 500 for the complement of `ERROR_RATE`. | Return an error when the random value is less than the configured rate. | Traced `ERROR_RATE=0.3` through `handleColor`; the condition contradicted the documented 30% failure behavior. |
+| 9 | [k8s/base/20-dashboard.yaml](k8s/base/20-dashboard.yaml) | 38 | The traffic probe called Service port 8080, but `color-backend` exposes port 80. | Use the Service DNS URL without the incorrect port. | Compared `TARGET_URL` with the `color-backend` Service port; traffic probes would fail to connect. |
+| 10 | [k8s/base/20-dashboard.yaml](k8s/base/20-dashboard.yaml) | 29 | Dashboard listens on 8081, while its declared container port was 8080. | Declare container port 8081; named health checks and the Service then target the actual listener. | Compared `LISTEN` in `dashboard/Dockerfile` with the pod port; readiness would fail. |
+| 11 | [dashboard/Dockerfile](dashboard/Dockerfile) | 27 | The runtime looked for static files in `/web`, not the copied directory `/static`. | Set `STATIC_DIR=/static`. | Compared `STATIC_DIR` with the final-stage `COPY` destination; the dashboard would serve no frontend assets. |
+| 12 | [dashboard/Dockerfile](dashboard/Dockerfile) | 9, 26 | Vite outputs to `/web/build`, but the image copied `/web/dist`. | Copy the actual `/web/build` output. | Compared `frontend/package.json`'s `--outDir build` with the Docker stage's copy source. |
+| 13 | [frontend/src/socket.ts](frontend/src/socket.ts) | 4–5 | WebSocket URL used `hostname` and dropped the NodePort from `localhost:30080`. | Build the URL from `Location.host`, which retains the port. | Checked the generated URL for `http://localhost:30080`; it incorrectly connected to port 80 instead. |
+| 14 | [frontend/src/group.ts](frontend/src/group.ts) | 17, 21 | Version groups were keyed by pod name, creating a separate panel per pod. | Key the map by `p.version`. | Followed `groupByVersion` with multiple pods of one version; the dashboard contract requires one group per version. |
+| 15 | [k8s/strategies/rolling/deployment.yaml](k8s/strategies/rolling/deployment.yaml) | 46 | The readiness probe used `/ready`, which the backend does not serve. | Probe `/readyz`. | Compared the probe path with the backend routes; upgraded pods would never become Ready. |
+| 16 | [k8s/strategies/blue-green/service.yaml](k8s/strategies/blue-green/service.yaml) | 18 | The initial live Service selected green before green was deployed. | Start with `slot: blue`; `bg-switch` changes it to green. | Checked selector against `bg-start` ordering; the live Service initially had no endpoints. |
+| 17 | [k8s/strategies/canary/service.yaml](k8s/strategies/canary/service.yaml) | 15 | The Service selected only `track: stable`, so canary pods received no traffic. | Select all `app=color-backend` pods; stable and canary now share the endpoint set. | `kubectl get endpoints color-backend -n color-demo` would omit canary pod IPs. |
+| 18 | [k8s/strategies/canary/deployment-canary.yaml](k8s/strategies/canary/deployment-canary.yaml) | 28 | The container was named `canary`, but `make canary-deploy` runs `kubectl set image ... app=...`. | Name the container `app` to match the Makefile. | Compared the container name with the `set image` argument; the command could not find container `app`. |
+| 19 | [k8s/strategies/canary/deployment-canary.yaml](k8s/strategies/canary/deployment-canary.yaml) | 15 | The manifest started a v2 pod before `canary-deploy TO=v3` could set the requested image. | Start at zero replicas, set the requested image, then scale to one. | Traced `make canary-deploy TO=v3`; the initial replica could briefly serve v2 instead of the requested candidate. |
 
 ### Grading
 | What | Marks |
