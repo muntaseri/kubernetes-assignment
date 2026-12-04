@@ -69,13 +69,7 @@ Number the problems in the order **you** found them.
 | 19 | [dashboard/main.go](dashboard/main.go) | 52–56 | The pod informer was only instantiated when its lister was requested after the shared factory started, so it was never started or synced and the dashboard showed no backend pods. | Instantiate the informer before `Start`, then use its lister after the cache sync. | Compared `kubectl get pods -n color-demo` with `curl http://localhost:30080/api/state`; six pods existed in Kubernetes while the snapshot had `pods: []`. |
 
 ### Grading
-| What | Marks |
-|---|---|
-| Each correctly found **and** correctly fixed problem, explained in the table | 4 × 19 = 76 |
-| Screenshots S1 to S9, all showing a working live system | 24 |
-| **Total** | **100** |
-
-All 19 problems fixed and every screenshot showing a working system = **100%**. A problem listed without a correct fix, or a fix without an explanation, does not count.
+## Removed
 
 ---
 
