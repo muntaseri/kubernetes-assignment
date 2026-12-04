@@ -26,7 +26,7 @@ spec:                                       # desired state
           imagePullPolicy: IfNotPresent     # use the image kind already has; never pull from the internet
           ports:                            # ports the container listens on
             - name: http                    # a name we can refer to instead of the number
-              containerPort: 8080           # the Go server listens here
+              containerPort: 8081           # the Go server listens here
           env:                              # environment variables → dashboard settings
             - name: NAMESPACE               # which namespace to watch...
               valueFrom:                    # ...taken from the pod itself (Downward API)
