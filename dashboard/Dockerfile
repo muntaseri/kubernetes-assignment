@@ -6,7 +6,7 @@ WORKDIR /web
 # install exact dependency versions from the lock file (cached unless package*.json change)
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
-# copy the source and produce /web/dist
+# copy the source and produce /web/build
 COPY frontend/ ./
 RUN npm run build
 
@@ -23,7 +23,7 @@ RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/dashboa
 FROM gcr.io/distroless/static-debian12:nonroot
 COPY --from=build /out/dashboard /dashboard
 # the frontend files the Go server serves
-COPY --from=web /web/dist /static
+COPY --from=web /web/build /static
 ENV STATIC_DIR=/static LISTEN=:8081
 EXPOSE 8081
 USER nonroot:nonroot
