@@ -50,6 +50,7 @@ func main() {
 		informers.WithNamespace(cfg.Namespace),
 		informers.WithTweakListOptions(func(o *metav1.ListOptions) { o.LabelSelector = cfg.Selector }))
 	podInformer := factory.Core().V1().Pods()
+	podInformer.Informer()
 	factory.Start(ctx.Done())
 	factory.WaitForCacheSync(ctx.Done())
 	podLister := podInformer.Lister()
