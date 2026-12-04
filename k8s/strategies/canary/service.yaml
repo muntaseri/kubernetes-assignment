@@ -12,8 +12,7 @@ metadata:                      # identifying data
 spec:                          # desired state
   type: ClusterIP              # internal virtual IP
   selector:                    # which pods get the traffic
-    app: color-backend         # backend pods...
-    track: stable              # ...of the serving track
+    app: color-backend         # stable and canary backend pods
   ports:                       # port mapping list
     - name: http               # port name
       port: 80                 # Service port
