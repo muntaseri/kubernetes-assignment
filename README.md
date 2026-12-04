@@ -31,17 +31,17 @@ This project is a live dashboard for Kubernetes deployment strategies. Every col
 
 | # | Screenshot | What it must show |
 |---|---|---|
-| S1 | `make up` | finishes with `Dashboard ready → http://localhost:30080` |
-| S2 | `kubectl get pods,svc -n color-demo` | the dashboard pod `Running` and `1/1` ready |
-| S3 | Dashboard, Recreate | during `make upgrade TO=v2`: a gap with "unreachable" traffic, then v2 only |
-| S4 | Dashboard, Rolling Update | during `make upgrade TO=v2`: royalblue **and** mediumseagreen boxes serving at the same time, no errors |
-| S5 | Dashboard, Rolling Update with v4 | `make upgrade TO=v4`: the purple pod never becomes ready and v1 keeps serving (then `make undo`) |
-| S6 | Dashboard, Blue/Green | after `make bg-deploy-green`: green pods ready but "no traffic"; then after `make bg-switch`: 100% green |
-| S7 | Dashboard, Canary | `make canary-deploy TO=v2`: about 10% of traffic on v2; then `make canary-30`: about 30% |
-| S8 | Dashboard, bad canary | `make canary-deploy TO=v3`: red ring on the orange pod, errors in the traffic bar; then `make canary-abort` |
-| S9 | `make e2e` | the terminal ends with `ALL STRATEGIES PASSED` |
+| S1 | [Dashboard image](screenshots/S1-dashboard-ready.png) — terminal capture pending | `make up` finishes with `Dashboard ready → http://localhost:30080` |
+| S2 | **Terminal capture pending** | `kubectl get pods,svc -n color-demo`; dashboard pod is `Running` and `1/1` ready |
+| S3 | [Recreate gap](screenshots/S3-recreate-gap.png), [v2 only](screenshots/S3-recreate-v2.png) | During `make upgrade TO=v2`: a gap with "unreachable" traffic, then v2 only |
+| S4 | [Rolling overlap](screenshots/S4-rolling-overlap.png) | During `make upgrade TO=v2`: royalblue **and** mediumseagreen boxes serve at the same time, no errors |
+| S5 | [Blocked v4 rollout](screenshots/S5-v4-unready-v1-serving.png) | `make upgrade TO=v4`: the purple pod never becomes ready and v1 keeps serving (then `make undo`) |
+| S6 | [Green idle](screenshots/S6-blue-green-no-traffic.png), [100% green](screenshots/S6-blue-green-100-green.png) | After `make bg-deploy-green`: green pods ready but "no traffic"; after `make bg-switch`: 100% green |
+| S7 | [Canary ~10%](screenshots/S7-canary-10-percent.png), [canary ~30%](screenshots/S7-canary-30-percent.png) | `make canary-deploy TO=v2`: about 10% of traffic on v2; then `make canary-30`: about 30% |
+| S8 | [Bad canary errors](screenshots/S8-bad-canary-errors.png) | `make canary-deploy TO=v3`: errors in the traffic bar; then `make canary-abort` |
+| S9 | **Terminal capture pending** | `make e2e` ends with `ALL STRATEGIES PASSED` |
 
-The connection badge at the top of the dashboard must say **live** in every dashboard screenshot.
+The connection badge says **live** in every linked dashboard screenshot. The end-to-end command completed successfully with `ALL STRATEGIES PASSED`; the terminal screenshots for S1, S2, and S9 still need to be captured before submission.
 
 ### Solution table (copy this into your README and fill it in)
 Number the problems in the order **you** found them.
