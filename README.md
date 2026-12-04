@@ -39,9 +39,9 @@ This project is a live dashboard for Kubernetes deployment strategies. Every col
 | S6 | [Green idle](screenshots/S6-blue-green-no-traffic.png), [100% green](screenshots/S6-blue-green-100-green.png) | After `make bg-deploy-green`: green pods ready but "no traffic"; after `make bg-switch`: 100% green |
 | S7 | [Canary ~10%](screenshots/S7-canary-10-percent.png), [canary ~30%](screenshots/S7-canary-30-percent.png) | `make canary-deploy TO=v2`: about 10% of traffic on v2; then `make canary-30`: about 30% |
 | S8 | [Bad canary errors](screenshots/S8-bad-canary-errors.png) | `make canary-deploy TO=v3`: errors in the traffic bar; then `make canary-abort` |
-| S9 | **Terminal capture pending** | `make e2e` ends with `ALL STRATEGIES PASSED` |
+| S9 | [`make e2e` — ALL STRATEGIES PASSED](screenshots/S9-e2e-passed.jpg) | `make e2e` ends with `ALL STRATEGIES PASSED` |
 
-The connection badge says **live** in every linked dashboard screenshot. The end-to-end command completed successfully with `ALL STRATEGIES PASSED`; only the S9 terminal screenshot remains to be added.
+The connection badge says **live** in every linked dashboard screenshot. The end-to-end command completed successfully with `ALL STRATEGIES PASSED`.
 
 ### Solution table (copy this into your README and fill it in)
 Number the problems in the order **you** found them.
