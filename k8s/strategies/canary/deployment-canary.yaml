@@ -12,7 +12,7 @@ metadata:                               # identifying data
     app: color-backend                  # lets `make reset` find it
     track: canary                       # which track this is
 spec:                                   # desired state
-  replicas: 0                           # wait for the requested image before creating the canary
+  replicas: 1                           # start small: 1 of 10 pods ≈ 10% of requests
   selector:                             # which pods belong to this Deployment
     matchLabels:                        # must carry both labels
       app: color-backend                # common app label
