@@ -30,4 +30,4 @@ subjects:                                 # WHO receives the permissions
 roleRef:                                  # WHICH permissions they receive
   apiGroup: rbac.authorization.k8s.io     # API group of the referenced Role
   kind: Role                              # we point at a Role (not a ClusterRole)
-  name: pods-reader                       # the Role defined above
+  name: pod-reader                       # the Role defined above
